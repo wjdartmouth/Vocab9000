@@ -13,12 +13,17 @@ from __future__ import annotations
 import csv
 import json
 import re
+import sys
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from opencc import OpenCC
 import pymupdf
+
+from cleanup_catalog import apply_cleanup
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path("/tmp/vocab-data")
@@ -64,7 +69,7 @@ GLOSS_OVERRIDES = {
     ("it", "noun", ""): "信息技术",
     ("IT", "noun", ""): "信息技术",
     ("kilo", "noun", ""): "千克；公斤",
-    ("about", "adjective", "3"): "大约的；即将的",
+    ("about", "adjective", "3"): "即将的；大约的",
     ("dear", "interjection", ""): "哎呀；天哪",
 }
 
@@ -194,12 +199,15 @@ def primary_pos(pos: str | None) -> str:
 def clean_zh_line(line: str) -> str:
     line = line.replace("\\n", "\n").strip()
     line = DOMAIN_RE.sub("", line).strip()
+    line = re.sub(r"\[[^\]]+\]", "", line).strip()
+    line = re.sub(r"^abbr\.\s*", "", line, flags=re.I)
     line = re.sub(
         r"^(n|v|vt|vi|a|adj|adv|ad|prep|pron|conj|art|det|int|interj|num|pl|s|r)\.\s*",
         "",
         line,
         flags=re.I,
     )
+    line = line.replace("...", "…")
     line = line.replace("\\r", "").strip(" ;,")
     return line
 
@@ -391,6 +399,7 @@ def main() -> None:
 
     fill_missing_bands(rebuilt, ecdict)
     stats["band_filled"] = sum(1 for e in rebuilt if e.get("band"))
+    stats.update(apply_cleanup(rebuilt))
 
     CATALOG_PATH.write_text(
         json.dumps(rebuilt, ensure_ascii=False, separators=(",", ":")),

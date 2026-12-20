@@ -5,7 +5,7 @@ enum SeedService {
     private static let seededKey = "vocab9000.seeded.v1"
     private static let srsMigratedKey = "vocab9000.srs.migrated.v1"
     private static let freqDecksKey = "vocab9000.seeded.freq.v1"
-    private static let glossRefreshKey = "vocab9000.gloss.refresh.v2"
+    private static let glossRefreshKey = "vocab9000.gloss.refresh.v3"
 
     @MainActor
     static func seedIfNeeded(context: ModelContext, catalog: CatalogStore) {
@@ -512,6 +512,30 @@ enum SeedService {
         row.lastReviewed = state.lastReviewed
         row.isLearned = state.isLearned
         row.updatedAt = Date()
+    }
+
+    /// Clears spaced-repetition history while keeping decks, cards, and settings.
+    @MainActor
+    static func resetProgress(context: ModelContext) {
+        let progress = (try? context.fetch(FetchDescriptor<ProgressRecord>())) ?? []
+        for row in progress {
+            context.delete(row)
+        }
+        let days = (try? context.fetch(FetchDescriptor<ReviewDay>())) ?? []
+        for row in days {
+            context.delete(row)
+        }
+        let cards = (try? context.fetch(FetchDescriptor<FlashCard>())) ?? []
+        for card in cards {
+            card.isLearned = false
+            card.easeFactor = 2.5
+            card.intervalDays = 0
+            card.repetitions = 0
+            card.nextReviewDate = nil
+            card.lastReviewed = nil
+            card.updatedAt = Date()
+        }
+        try? context.save()
     }
 
     private static func apply(_ state: SRSState, to card: FlashCard) {
