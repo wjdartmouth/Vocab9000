@@ -7,11 +7,13 @@ struct StatsView: View {
     @EnvironmentObject private var catalog: CatalogStore
     @Query private var progressTick: [ProgressRecord]
     @Query private var cardTick: [FlashCard]
+    @Query private var reviewTick: [ReviewDay]
 
     private var stats: StudyStatsSnapshot {
         // Depend on query arrays so SwiftUI refreshes when data changes
         _ = progressTick.count
         _ = cardTick.count
+        _ = reviewTick.count
         return StatsService.snapshot(catalog: catalog, context: context)
     }
 
@@ -28,7 +30,9 @@ struct StatsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     overviewGrid
+                    goalCard
                     streakCard
+                    heatmapCard
                     letterChartCard
                     letterListCard
                     deckListCard
@@ -96,6 +100,57 @@ struct StatsView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(AppTheme.cardFill)
         )
+    }
+
+    private var goalCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.t("stats.daily_goal"))
+                .font(.headline)
+            Text(L10n.format("study.goal_progress", stats.reviewedToday, stats.dailyGoal))
+                .font(.title3.bold())
+            ProgressView(
+                value: Double(min(stats.reviewedToday, stats.dailyGoal)),
+                total: Double(max(stats.dailyGoal, 1))
+            )
+            .tint(AppTheme.brand)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(AppTheme.cardFill)
+        )
+    }
+
+    private var heatmapCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.t("stats.heatmap"))
+                .font(.headline)
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(stats.heatmap) { day in
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(heatmapColor(day.count))
+                        .frame(height: 14)
+                        .accessibilityLabel("\(day.key): \(day.count)")
+                }
+            }
+            Text(L10n.t("stats.heatmap_hint"))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(AppTheme.cardFill)
+        )
+    }
+
+    private func heatmapColor(_ count: Int) -> Color {
+        if count <= 0 { return AppTheme.brand.opacity(0.08) }
+        if count < 10 { return AppTheme.brand.opacity(0.35) }
+        if count < 25 { return AppTheme.brand.opacity(0.6) }
+        return AppTheme.brand
     }
 
     private var streakCard: some View {

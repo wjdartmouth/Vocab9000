@@ -32,6 +32,8 @@ targets:
             CFBundleURLSchemes:
               - vocab9000
         ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes:
+          - remote-notification
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.jianwang.Vocab9000
       GENERATE_INFOPLIST_FILE: YES

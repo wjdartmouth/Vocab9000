@@ -3,20 +3,20 @@ import SwiftData
 
 @Model
 final class FlashCard {
-    var id: UUID
-    var front: String
-    var back: String
+    var id: UUID = UUID()
+    var front: String = ""
+    var back: String = ""
     var example: String?
     var pos: String?
     var catalogKey: String?
-    var isLearned: Bool
-    var updatedAt: Date
+    var isLearned: Bool = false
+    var updatedAt: Date = Date()
     var deck: Deck?
 
     // SM-2
-    var easeFactor: Double
-    var intervalDays: Double
-    var repetitions: Int
+    var easeFactor: Double = 2.5
+    var intervalDays: Double = 0
+    var repetitions: Int = 0
     var nextReviewDate: Date?
     var lastReviewed: Date?
 

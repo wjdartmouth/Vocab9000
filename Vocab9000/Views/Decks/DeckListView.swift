@@ -31,7 +31,7 @@ struct DeckListView: View {
                                     subtitle: AppTheme.languageLabel(deck.languageCode),
                                     progress: deck.progress,
                                     learned: deck.learnedCount,
-                                    total: deck.cards.count,
+                                    total: deck.cardList.count,
                                     badge: "MY"
                                 )
                             }

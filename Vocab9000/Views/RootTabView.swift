@@ -5,6 +5,7 @@ struct RootTabView: View {
     @Environment(\.modelContext) private var context
     @StateObject private var catalog = CatalogStore.shared
     @State private var selectedTab = 0
+    @State private var showOnboarding = !SettingsStore.onboardingDone
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -41,6 +42,12 @@ struct RootTabView: View {
         }
         .onChange(of: selectedTab) { _, tab in
             if tab == 2 || tab == 3 || tab == 4 {
+                publishSharedState()
+            }
+        }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView {
+                showOnboarding = false
                 publishSharedState()
             }
         }

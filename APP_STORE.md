@@ -33,8 +33,10 @@ open Vocab9000.xcodeproj
 - [ ] Signing Team を Jian のチームに設定（App + Widget）
 - [ ] Capabilities
   - [ ] **App Groups** → `group.com.jianwang.Vocab9000`（両方）
+  - [ ] **iCloud** → CloudKit、container `iCloud.com.jianwang.Vocab9000`（メインアプリ）
+  - [ ] **Background Modes** → Remote notifications（CloudKit 同期）
   - [ ] URL Scheme `vocab9000`（Info にあり）
-  - [ ] ローカル通知のみ（Push Notifications capability は不要）
+  - [ ] 学習リマインダーはローカル通知。CloudKit 同期のため Remote notifications を有効にする
 - [ ] `PrivacyInfo.xcprivacy` がターゲットに含まれていること（本リポジトリの Resources / Copy Bundle）
 - [ ] Archive → **Distribute App** → App Store Connect
 - [ ] Export compliance: 暗号化は HTTPS のみ → **ITSAppUsesNonExemptEncryption = NO**（project.yml 済み）
@@ -47,7 +49,7 @@ open Vocab9000.xcodeproj
 
 | 項目 | 回答の目安 |
 |------|------------|
-| データの収集 | **いいえ**（アカウント・分析・広告なし）。学習進捗は端末内 SwiftData / App Group のみ |
+| データの収集 | **いいえ**（アカウント・分析・広告なし）。学習進捗は端末内 SwiftData / App Group、およびユーザー自身の iCloud（CloudKit）のみ |
 | ネットワーク | 任意機能: **Free Dictionary API**（`https://api.dictionaryapi.dev`）へ単語の英語定義を取得。失敗してもオフライン学習可 |
 | 通知 | ユーザーが設定でオンにした場合のみローカル通知 |
 | トラッキング | なし |
@@ -94,9 +96,11 @@ Vocab9000 は学生向け英単語フラッシュカードです。
 ・ログイン不要。課金なし。
 ・語彙リストはオープンな Longman Communication 9000 単語リスト（辞書本文は含みません）。
 ・日本語訳は CC0 の EJDict-hand および編集による短訳。
+・中国語訳は MIT の ECDICT を学習者向けに整形し、繁体は OpenCC で変換。
 ・英語定義は任意で Free Dictionary API（HTTPS）から取得し端末にキャッシュします。
 ・学習リマインダーは設定画面からユーザーが許可した場合のみローカル通知します。
 ・ウィジェットは App Group で期限枚数・連続日数を表示します。
+・進捗は端末内保存に加え、同じ Apple ID の iCloud（CloudKit）で同期できます。開発者サーバーはありません。
 デモ: 起動 → デッキ「はじめての50語」または学習タブ → カードをめくり評価。
 ```
 

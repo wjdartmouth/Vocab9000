@@ -15,7 +15,9 @@
 |------|------|
 | 単語リスト（約 9000 語・lemma / sense / POS） | [MuhammadYaseenKhan/Longman-Communication](https://github.com/MuhammadYaseenKhan/Longman-Communication)（オープンな単語リスト） |
 | カード裏面の**日本語訳** | [EJDict-hand](https://github.com/kujirahand/EJDict)（**CC0**・大半）＋未マッチ分は編集部による学習者向け短訳 |
-| 補足の英語定義 | [Free Dictionary API](https://dictionaryapi.dev/)（取得後 SwiftData にキャッシュ） |
+| カード裏面の**中国語訳** | [ECDICT](https://github.com/skywind3000/ECDICT)（MIT）＋ OpenCC による繁体変換 |
+| 発音記号 | ECDICT の IPA をバンドル（オフライン表示） |
+| 補足の英語定義・例文 | [Free Dictionary API](https://dictionaryapi.dev/)（取得後 SwiftData にキャッシュ） |
 
 **Pearson / Longman Dictionary の定義文は一切収録・スクレイピングしていません。**  
 学習カードは日本語訳を優先表示し、英語定義は API 取得後に小さく併記します。未マッチ語は品詞フォールバックです。
@@ -47,13 +49,14 @@ open Vocab9000.xcodeproj
 
 ## 機能
 
-- **カタログ**: A–Z / 品詞フィルタ / 検索、単語詳細、TTS、覚えたマーク、マイデッキへ追加
-- **デッキ**: 組み込み仮想デッキ（All / A–C … V–Z）＋マイデッキ CRUD、カード追加・編集・削除
-- **学習 / SRS**: SM-2 間隔反復（もう一度 / 難しい / 普通 / 簡単）。期限切れ優先キュー、セッション上限、SwiftData 永続化
-- **統計**: 覚えた語数・今日の期限・連続学習日数・最終学習、文字別チャート（Swift Charts）、デッキ別進捗
+- **カタログ**: A–Z / 頻度帯 / 品詞フィルタ / 単語・訳の検索、語義番号、IPA、単語詳細、TTS、覚えたマーク、マイデッキへ追加
+- **デッキ**: 組み込み仮想デッキ（All / 高・中・低頻度 / A–C … V–Z）＋マイデッキ CRUD、カード追加・編集・削除
+- **学習 / SRS**: SM-2 間隔反復（もう一度 / 難しい / 普通 / 簡単）。期限切れ優先キュー、セッション上限、IPA・例文表示、直前の採点取り消し、SwiftData 永続化
+- **統計**: 覚えた語数・今日の期限・連続学習日数・最終学習、毎日の目標、12週間ヒートマップ、文字別チャート（Swift Charts）、デッキ別進捗
+- **初回オンボーディング**: 学習目標と1日の目標枚数を選択
 - **多言語 UI**: `ja` / `en` / `zh-Hans` / `zh-Hant`（`Localizable.xcstrings`）。中国語ロケールではカード裏面に中文释义を優先
 - **ウィジェット / 通知**: ホーム画面ウィジェット（期限・連続日数）、毎日の学習リマインダー（設定で時刻変更）、`vocab9000://study` ディープリンク
-- **オフライン**: 語彙カタログはバンドル、学習進捗・定義キャッシュは SwiftData
+- **オフライン**: 語彙カタログはバンドル、学習進捗・定義キャッシュは SwiftData。進捗は iCloud（CloudKit）でも同期
 - **初回起動**: 組み込みデッキ＋「はじめての50語」サンプルをシード
 
 ## ディレクトリ

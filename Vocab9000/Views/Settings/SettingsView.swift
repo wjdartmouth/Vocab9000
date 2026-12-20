@@ -11,10 +11,34 @@ struct SettingsView: View {
                                                        minute: NotificationService.reminderMinute)
     @State private var permissionDenied = false
     @State private var statusMessage: String?
+    @State private var dailyGoal = SettingsStore.dailyGoal
+    @State private var newCardCap = SettingsStore.newCardCap
+    @State private var sessionCap = SettingsStore.sessionCap
 
     var body: some View {
         NavigationStack {
             Form {
+                Section(L10n.t("settings.study")) {
+                    Stepper(value: $dailyGoal, in: 5...80, step: 5) {
+                        Text(L10n.format("settings.daily_goal_value", dailyGoal))
+                    }
+                    .onChange(of: dailyGoal) { _, value in
+                        SettingsStore.dailyGoal = value
+                    }
+                    Stepper(value: $newCardCap, in: 5...50, step: 5) {
+                        Text(L10n.format("settings.new_card_cap", newCardCap))
+                    }
+                    .onChange(of: newCardCap) { _, value in
+                        SettingsStore.newCardCap = value
+                    }
+                    Stepper(value: $sessionCap, in: 10...80, step: 5) {
+                        Text(L10n.format("settings.session_cap", sessionCap))
+                    }
+                    .onChange(of: sessionCap) { _, value in
+                        SettingsStore.sessionCap = value
+                    }
+                }
+
                 Section {
                     Toggle(L10n.t("settings.reminder_toggle"), isOn: $notificationsEnabled)
                         .onChange(of: notificationsEnabled) { _, on in
@@ -50,6 +74,12 @@ struct SettingsView: View {
                     }
                 }
 
+                Section(L10n.t("settings.icloud")) {
+                    Text(L10n.t("settings.icloud_hint"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section(L10n.t("settings.widget")) {
                     Text(L10n.t("settings.widget_hint"))
                         .font(.footnote)
@@ -80,6 +110,9 @@ struct SettingsView: View {
                     hour: NotificationService.reminderHour,
                     minute: NotificationService.reminderMinute
                 )
+                dailyGoal = SettingsStore.dailyGoal
+                newCardCap = SettingsStore.newCardCap
+                sessionCap = SettingsStore.sessionCap
             }
         }
     }
