@@ -28,6 +28,12 @@ enum AppTheme {
         switch title {
         case "__seed.starter50__", "はじめての50語":
             return L10n.t("seed.starter50")
+        case "Longman 9000 — High":
+            return L10n.t("seed.band_high")
+        case "Longman 9000 — Mid":
+            return L10n.t("seed.band_medium")
+        case "Longman 9000 — Low":
+            return L10n.t("seed.band_low")
         default:
             return title
         }

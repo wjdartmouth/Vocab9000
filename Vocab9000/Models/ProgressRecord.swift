@@ -4,17 +4,17 @@ import SwiftData
 /// Per-catalog-word learning + SM-2 spaced repetition state
 @Model
 final class ProgressRecord {
-    @Attribute(.unique) var catalogKey: String
-    var word: String
-    var isLearned: Bool
-    var updatedAt: Date
+    var catalogKey: String = ""
+    var word: String = ""
+    var isLearned: Bool = false
+    var updatedAt: Date = Date()
 
     /// SM-2 ease factor (min 1.3); default 2.5
-    var easeFactor: Double
+    var easeFactor: Double = 2.5
     /// Current interval in days
-    var intervalDays: Double
+    var intervalDays: Double = 0
     /// Successful repetitions in a row
-    var repetitions: Int
+    var repetitions: Int = 0
     /// When the card becomes due again
     var nextReviewDate: Date?
     var lastReviewed: Date?
@@ -32,9 +32,20 @@ final class ProgressRecord {
     }
 
     var isDue: Bool {
-        guard let next = nextReviewDate else { return false } // nil = never started / new handled separately
+        guard let next = nextReviewDate else { return false }
         return next <= Date()
     }
 
     var isNew: Bool { lastReviewed == nil && repetitions == 0 && intervalDays == 0 }
+
+    var srsState: SRSState {
+        SRSState(
+            easeFactor: easeFactor == 0 ? 2.5 : easeFactor,
+            intervalDays: intervalDays,
+            repetitions: repetitions,
+            nextReviewDate: nextReviewDate,
+            lastReviewed: lastReviewed,
+            isLearned: isLearned
+        )
+    }
 }

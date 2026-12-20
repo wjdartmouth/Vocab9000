@@ -8,6 +8,7 @@ struct WordDetailView: View {
     @Query private var progress: [ProgressRecord]
 
     @State private var definitionText = ""
+    @State private var exampleText = ""
     @State private var phonetic: String?
     @State private var loading = false
     @State private var showAdd = false
@@ -24,30 +25,46 @@ struct WordDetailView: View {
     private var glossSourceNote: String {
         let id = Locale.current.identifier.lowercased()
         if id.hasPrefix("zh") {
-            return "CC-CEDICT (CC BY-SA 4.0) / editor"
+            return L10n.t("catalog.source_zh")
         }
-        return "EJDict-hand (CC0)"
+        return L10n.t("catalog.source_ja")
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(entry.word)
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(entry.word)
+                            .font(.system(size: 40, weight: .bold, design: .rounded))
+                        if let sense = entry.senseLabel {
+                            Text(L10n.format("catalog.sense", sense))
+                                .font(.headline)
+                                .foregroundStyle(AppTheme.brand)
+                        }
+                    }
                     if let phonetic, !phonetic.isEmpty {
                         Text(phonetic)
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                    } else if let bundled = entry.phonetic {
+                        Text(bundled)
                             .font(.title3)
                             .foregroundStyle(.secondary)
                     }
                     Text(entry.displayPOS)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.brand)
-                    if let sense = entry.sense {
-                        Text("sense \(sense)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        if let band = entry.band {
+                            Text(bandLabel(band))
+                        }
+                        if let freq = entry.freq, !freq.isEmpty {
+                            Text(freq.joined(separator: " · "))
+                        }
                     }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
 
                 HStack(spacing: 12) {
@@ -90,6 +107,11 @@ struct WordDetailView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         Text(definitionText)
+                        if !exampleText.isEmpty {
+                            Text(exampleText)
+                                .font(.callout.italic())
+                                .foregroundStyle(.secondary)
+                        }
                         Text("Free Dictionary API")
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
@@ -124,6 +146,15 @@ struct WordDetailView: View {
                     .background(.ultraThinMaterial, in: Capsule())
                     .padding(.bottom, 24)
             }
+        }
+    }
+
+    private func bandLabel(_ band: String) -> String {
+        switch band {
+        case "high": return L10n.t("catalog.band_high")
+        case "medium": return L10n.t("catalog.band_medium")
+        case "low": return L10n.t("catalog.band_low")
+        default: return band
         }
     }
 
@@ -198,15 +229,18 @@ struct WordDetailView: View {
     }
 
     private func loadDefinition() async {
+        phonetic = entry.phonetic
         if let hit = DefinitionService.shared.cached(word: entry.word, context: context) {
             definitionText = hit.definition
-            phonetic = hit.phonetic
+            exampleText = hit.example ?? ""
+            if let p = hit.phonetic, !p.isEmpty { phonetic = p }
             return
         }
         loading = true
         let result = await DefinitionService.shared.definition(for: entry.word, context: context)
         definitionText = result.text
-        phonetic = result.phonetic
+        exampleText = result.example ?? ""
+        if let p = result.phonetic, !p.isEmpty { phonetic = p }
         loading = false
     }
 }

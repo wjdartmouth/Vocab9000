@@ -15,12 +15,39 @@ struct Vocab9000App: App {
                     DeepLinkRouter.handle(url)
                 }
         }
-        .modelContainer(for: [
+        .modelContainer(Self.makeContainer())
+    }
+
+    private static func makeContainer() -> ModelContainer {
+        let schema = Schema([
             Deck.self,
             FlashCard.self,
             ProgressRecord.self,
-            DefinitionCache.self
+            DefinitionCache.self,
+            ReviewDay.self
         ])
+        let cloud = ModelConfiguration(
+            "Vocab9000",
+            schema: schema,
+            isStoredInMemoryOnly: false,
+            cloudKitDatabase: .automatic
+        )
+        do {
+            return try ModelContainer(for: schema, configurations: [cloud])
+        } catch {
+            // Fall back to a local store if CloudKit is unavailable (simulator / missing entitlement).
+            let local = ModelConfiguration(
+                "Vocab9000Local",
+                schema: schema,
+                isStoredInMemoryOnly: false,
+                cloudKitDatabase: .none
+            )
+            do {
+                return try ModelContainer(for: schema, configurations: [local])
+            } catch {
+                fatalError("SwiftData container failed: \(error)")
+            }
+        }
     }
 }
 

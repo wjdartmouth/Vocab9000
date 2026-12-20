@@ -59,8 +59,8 @@ struct SRSState {
 /// SuperMemo SM-2 scheduling (quality 0–5). We feed Anki-like grades 1/3/4/5.
 enum SRSService {
     static let minEase = 1.3
-    static let sessionCap = 40
-    static let newCardCap = 20
+    static var sessionCap: Int { SettingsStore.sessionCap }
+    static var newCardCap: Int { SettingsStore.newCardCap }
 
     /// Apply SM-2 given current state + grade → new state.
     static func schedule(state: SRSState, grade: SRSGrade, now: Date = Date()) -> SRSState {

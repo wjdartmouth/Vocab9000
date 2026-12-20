@@ -39,14 +39,18 @@ final class CatalogStore: ObservableObject {
     }
 
     func entries(matching query: String) -> [CatalogEntry] {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return entries }
-        return entries.filter { $0.word.lowercased().hasPrefix(q) || $0.word.lowercased().contains(q) }
+        return entries.filter { $0.matches(q) }
     }
 
     func entries(posContains token: String) -> [CatalogEntry] {
         let t = token.lowercased()
         return entries.filter { ($0.pos ?? "").lowercased().contains(t) }
+    }
+
+    func entries(band: String) -> [CatalogEntry] {
+        entries.filter { $0.band == band }
     }
 
     func entry(forKey key: String) -> CatalogEntry? {

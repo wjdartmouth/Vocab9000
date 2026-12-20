@@ -13,7 +13,7 @@ struct DeckDetailView: View {
                 HStack {
                     Text(L10n.t("deck.progress"))
                     Spacer()
-                    Text("\(deck.learnedCount)/\(deck.cards.count)")
+                    Text("\(deck.learnedCount)/\(deck.cardList.count)")
                         .foregroundStyle(.secondary)
                 }
                 ProgressView(value: deck.progress)
@@ -24,7 +24,7 @@ struct DeckDetailView: View {
             }
 
             Section(L10n.t("deck.cards")) {
-                ForEach(deck.cards) { card in
+                ForEach(deck.cardList) { card in
                     Button {
                         editing = card
                     } label: {
@@ -45,7 +45,7 @@ struct DeckDetailView: View {
                     }
                 }
                 .onDelete { indexSet in
-                    for i in indexSet { context.delete(deck.cards[i]) }
+                    for i in indexSet { context.delete(deck.cardList[i]) }
                 }
             }
         }

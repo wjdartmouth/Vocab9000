@@ -14,7 +14,12 @@ struct StudySessionView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var flyOut: CGFloat = 0
     @State private var liveBack: String = ""
+    @State private var liveExample: String = ""
+    @State private var livePhonetic: String = ""
     @State private var lastIntervalHint: String?
+    @State private var undoSnapshot: GradeSnapshot?
+    @State private var undoIndex: Int?
+    @State private var undoCard: FlashCard?
 
     private var current: StudyItem? {
         guard items.indices.contains(index) else { return nil }
@@ -58,6 +63,15 @@ struct StudySessionView: View {
                     Text(L10n.t("study.hint_gesture"))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
+                }
+
+                if undoSnapshot != nil {
+                    Button {
+                        undoLastGrade()
+                    } label: {
+                        Label(L10n.t("study.undo"), systemImage: "arrow.uturn.backward")
+                    }
+                    .buttonStyle(.bordered)
                 }
             } else {
                 ContentUnavailableView(
@@ -115,7 +129,7 @@ struct StudySessionView: View {
 
     private static let dueFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
+        f.locale = .autoupdatingCurrent
         f.dateStyle = .medium
         f.timeStyle = .short
         return f
@@ -129,10 +143,22 @@ struct StudySessionView: View {
 
             VStack(spacing: 12) {
                 statusChip(for: card)
-                if let pos = card.pos, !showBack {
-                    Text(pos)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(AppTheme.brand)
+                HStack(spacing: 8) {
+                    if let pos = card.pos, !showBack {
+                        Text(pos)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.brand)
+                    }
+                    if let sense = card.sense, !sense.isEmpty {
+                        Text(L10n.format("catalog.sense", sense))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.brand)
+                    }
+                }
+                if let phonetic = displayPhonetic(for: card), !showBack {
+                    Text(phonetic)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
                 if showBack {
                     Text(japaneseBack(for: card))
@@ -143,6 +169,13 @@ struct StudySessionView: View {
                     if let en = englishExtra(for: card) {
                         Text(en)
                             .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
+                    }
+                    if let example = displayExample(for: card) {
+                        Text(example)
+                            .font(.callout.italic())
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 12)
@@ -172,7 +205,6 @@ struct StudySessionView: View {
                 .onChanged { dragOffset = $0.translation }
                 .onEnded { value in
                     if abs(value.translation.width) > 120 {
-                        // Left = Again, Right = Good (quick gestures)
                         grade(value.translation.width > 0 ? .good : .again)
                     } else {
                         withAnimation(.spring()) { dragOffset = .zero }
@@ -255,12 +287,16 @@ struct StudySessionView: View {
         index = 0
         showBack = false
         liveBack = ""
+        liveExample = ""
+        livePhonetic = ""
         sessionGraded = 0
         lastIntervalHint = nil
+        undoSnapshot = nil
+        undoIndex = nil
+        undoCard = nil
     }
 
     private func japaneseBack(for card: StudyItem) -> String {
-        // Prefer deck/catalog back (locale-filled at queue build); ja only if back empty.
         if let fc = card.flashCard, !fc.back.isEmpty { return fc.back }
         if !card.back.isEmpty { return card.back }
         if let ja = card.ja, !ja.isEmpty { return ja }
@@ -274,6 +310,17 @@ struct StudySessionView: View {
         return text
     }
 
+    private func displayPhonetic(for card: StudyItem) -> String? {
+        if !livePhonetic.isEmpty { return livePhonetic }
+        return card.phonetic
+    }
+
+    private func displayExample(for card: StudyItem) -> String? {
+        if let example = card.example, !example.isEmpty { return example }
+        let text = liveExample.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
+
     private func flip() {
         withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
             showBack.toggle()
@@ -283,6 +330,7 @@ struct StudySessionView: View {
 
     private func grade(_ grade: SRSGrade) {
         guard let card = current else { return }
+        let snapshot = SeedService.snapshot(for: card, context: context)
         let dir: CGFloat = (grade == .again || grade == .hard) ? -1 : 1
         withAnimation(.easeIn(duration: 0.25)) {
             flyOut = dir * 500
@@ -311,12 +359,17 @@ struct StudySessionView: View {
                 flashCard: card.flashCard,
                 context: context
             )
+            undoSnapshot = snapshot
+            undoIndex = index
+            undoCard = card.flashCard
             WidgetDataStore.publish(catalog: catalog, context: context)
             let due = StatsService.snapshot(catalog: catalog, context: context).dueToday
             NotificationService.syncFromSettings(dueToday: due)
             sessionGraded += 1
             showBack = false
             liveBack = ""
+            liveExample = ""
+            livePhonetic = ""
             flyOut = 0
             if index < items.count - 1 {
                 index += 1
@@ -328,17 +381,37 @@ struct StudySessionView: View {
         }
     }
 
+    private func undoLastGrade() {
+        guard let snapshot = undoSnapshot, let previous = undoIndex else { return }
+        SeedService.restore(snapshot, flashCard: undoCard, context: context)
+        index = previous
+        showBack = true
+        sessionGraded = max(0, sessionGraded - 1)
+        lastIntervalHint = nil
+        undoSnapshot = nil
+        undoIndex = nil
+        undoCard = nil
+        WidgetDataStore.publish(catalog: catalog, context: context)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
     private func prefetchDefinition() async {
         guard let card = current else { return }
         liveBack = ""
+        liveExample = card.example ?? ""
+        livePhonetic = card.phonetic ?? ""
         if let hit = DefinitionService.shared.cached(word: card.front, context: context) {
             liveBack = hit.definition
+            if liveExample.isEmpty { liveExample = hit.example ?? "" }
+            if livePhonetic.isEmpty { livePhonetic = hit.phonetic ?? "" }
             return
         }
         let result = await DefinitionService.shared.definition(for: card.front, context: context)
         if !result.text.isEmpty {
             liveBack = result.text
         }
+        if liveExample.isEmpty { liveExample = result.example ?? "" }
+        if livePhonetic.isEmpty { livePhonetic = result.phonetic ?? "" }
     }
 }
 
@@ -347,10 +420,11 @@ struct ContinueStudyView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var catalog: CatalogStore
     @Query(sort: \Deck.createdAt, order: .reverse) private var decks: [Deck]
+    @Query private var reviewDays: [ReviewDay]
 
     private static let dueFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
+        f.locale = .autoupdatingCurrent
         f.dateStyle = .medium
         f.timeStyle = .short
         return f
@@ -393,16 +467,29 @@ struct ContinueStudyView: View {
         }
     }
 
+    private var reviewedToday: Int {
+        let key = ReviewDay.key(for: Date())
+        if let row = reviewDays.first(where: { $0.dayKey == key }) {
+            return row.reviewCount
+        }
+        return StatsService.snapshot(catalog: catalog, context: context).reviewedToday
+    }
+
     private var summaryCard: some View {
         let due = studyTargets.reduce(0) { $0 + $1.due }
         let nextDates = studyTargets.compactMap(\.nextDue)
         let next = nextDates.min()
+        let goal = SettingsStore.dailyGoal
         return VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("study.today"))
                 .font(.headline)
             Text(L10n.format("study.due_count", due))
                 .font(.title2.bold())
                 .foregroundStyle(due > 0 ? AppTheme.again : AppTheme.learned)
+            Text(L10n.format("study.goal_progress", reviewedToday, goal))
+                .font(.subheadline.weight(.semibold))
+            ProgressView(value: Double(min(reviewedToday, goal)), total: Double(max(goal, 1)))
+                .tint(AppTheme.brand)
             if let next {
                 Text(L10n.format("study.next_scheduled", Self.dueFormatter.string(from: next)))
                     .font(.caption)
@@ -441,7 +528,7 @@ struct ContinueStudyView: View {
                 let s = SeedService.builtInStats(for: deck, catalog: catalog, context: context)
                 stats = (s.learned, s.total)
             } else {
-                stats = (deck.learnedCount, deck.cards.count)
+                stats = (deck.learnedCount, deck.cardList.count)
             }
             let next = SeedService.nextDueDate(for: deck, catalog: catalog, context: context)
             return StudyTarget(deck: deck, due: due, learned: stats.0, total: stats.1, nextDue: next)

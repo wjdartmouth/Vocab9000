@@ -15,10 +15,19 @@ https://github.com/kujirahand/EJDict
 Remainder: short editor-supplied learner glosses.
 
 ## Chinese glosses (zhHans / zhHant)
-- Majority reverse-matched from **CC-CEDICT** (CC BY-SA 4.0):
-  https://www.mdbg.net/chinese/dictionary?page=cc-cedict  
-  https://creativecommons.org/licenses/by-sa/4.0/
-- **100% catalog coverage:** remaining lemmas (British spellings, derivatives, modern/tech, abbrevs, etc.) use short **editor-supplied** Simplified + Traditional learner glosses. Not copied from Longman Dictionary or other commercial dictionaries.
+- Learner glosses from **ECDICT** (MIT):
+  https://github.com/skywind3000/ECDICT
+- Traditional Chinese converted with **OpenCC**.
+- A few function-word / abbreviation overrides are editor-supplied.
+- Earlier CC-CEDICT reverse matches were replaced because they were often too short or colloquial for learners.
+- Not copied from Longman Dictionary or other commercial dictionaries.
+
+## Pronunciation
+IPA strings bundled from ECDICT so study can show pronunciation offline. Free Dictionary API may still refresh phonetics when a definition is fetched.
+
+## Frequency bands
+- High / Medium / Low 3000 bands restored from the public Longman Communication 9000 list layout.
+- Spoken/written markers (`S1`–`W3`) attached for Communication 3000 lemmas from a public LC3000 extract.
 
 ## English definitions
 Free Dictionary API: https://dictionaryapi.dev/ (runtime fetch + on-device cache). Not Longman Dictionary content.
