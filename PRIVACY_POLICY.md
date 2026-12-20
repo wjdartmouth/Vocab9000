@@ -1,6 +1,6 @@
 # Privacy Policy — Vocab9000
 
-**Last updated:** 8 November 2026  
+**Last updated:** 21 December 2026  
 **App:** Vocab9000 (`com.jianwang.Vocab9000`)  
 **Developer:** Jian Wang  
 **Contact:** [GitHub Issues](https://github.com/wjdartmouth/Vocab9000/issues)
@@ -55,7 +55,7 @@ Vocab9000 is a general vocabulary study app (App Store age rating as declared). 
 - Disable network: avoid opening English-definition fetches; core study with bundled glosses still works.  
 - Disable notifications: Settings in-app or iOS Settings → Vocab9000.  
 - Remove widget data: remove the widget; uninstalling the app removes App Group data with the app.  
-- Delete local study data: delete/reinstall the app (or clear app data via iOS as available).
+- Delete local study data: use **Reset learning progress** in Settings, or delete/reinstall the app (or clear app data via iOS as available). Reset keeps decks, cards, and settings, and clears review history.
 
 ### Changes
 We may update this policy when the app’s practices change. The “Last updated” date will be revised; continued use after changes means you accept the updated policy where applicable.
@@ -74,6 +74,7 @@ Vocab9000 は **アカウント不要・広告なし・トラッキングなし*
 - **任意の通信:** 英語の定義表示時のみ **Free Dictionary API** に英単語を問い合わせ、成功時は端末にキャッシュします。失敗・オフラインでもバンドル訳で学習できます。  
 - **通知:** 設定でオンにした場合のみ **ローカル通知**（サーバー配信ではありません）。  
 - **ウィジェット:** App Group（`group.com.jianwang.Vocab9000`）で同一端末内の期限枚数・連続日数などを共有します。  
+- **リセット:** 設定の「学習進捗をリセット」で復習履歴を消せます。デッキ・カード・設定は残ります。  
 - **連絡先:** https://github.com/wjdartmouth/Vocab9000/issues
 
 詳細は上記 English 本文に準じます。
@@ -88,6 +89,7 @@ Vocab9000 **无需账号、无广告、不用于广告的追踪**。
 - **可选联网：** 查看英文释义时，可能向 **Free Dictionary API** 查询该英文词，成功后可缓存在本机；离线仍可用内置中文/日文释义学习。  
 - **通知：** 仅在您于设置中开启并授权后，使用设备上的 **本地通知**。  
 - **小组件：** 通过 App Group（`group.com.jianwang.Vocab9000`）在 **同一设备** 上与主应用共享到期数量、连续天数等摘要。  
+- **重置：** 可在设置中使用「重置学习进度」清除复习记录；卡组、卡片和设置会保留。  
 - **联系：** https://github.com/wjdartmouth/Vocab9000/issues
 
 完整说明以英文正文为准。
@@ -102,6 +104,7 @@ Vocab9000 **不需帳號、無廣告、不作廣告追蹤**。
 - **可選連網：** 查看英文釋義時，可能向 **Free Dictionary API** 查詢該英文詞，成功後可快取於本機；離線仍可用內建中文／日文釋義學習。  
 - **通知：** 僅在您於設定中開啟並授權後，使用裝置上的 **本地通知**。  
 - **小組件：** 透過 App Group（`group.com.jianwang.Vocab9000`）在 **同一裝置** 上與主應用程式共用到期數量、連續天數等摘要。  
+- **重設：** 可在設定中使用「重設學習進度」清除複習紀錄；卡組、卡片和設定會保留。  
 - **聯絡：** https://github.com/wjdartmouth/Vocab9000/issues
 
 完整說明以英文正文為準。

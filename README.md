@@ -22,7 +22,9 @@
 **Pearson / Longman Dictionary の定義文は一切収録・スクレイピングしていません。**  
 学習カードは日本語訳を優先表示し、英語定義は API 取得後に小さく併記します。未マッチ語は品詞フォールバックです。
 
-バンドル JSON: `Vocab9000/Resources/longman9000.json`（`word` / `pos` / `sense?` / `ja?`）
+バンドル JSON: `Vocab9000/Resources/longman9000.json`（`word` / `pos` / `sense?` / `ja?` / `zhHans?` / `zhHant?` / `phonetic?` / `band?`）
+
+カタログの残ノイズ除去は `python3 scripts/cleanup_catalog.py`。出典から作り直す場合は `scripts/rebuild_catalog.py` のあとにも同じ cleanup が走る。
 
 ## Xcode で開く方法
 
@@ -56,7 +58,7 @@ open Vocab9000.xcodeproj
 - **初回オンボーディング**: 学習目標と1日の目標枚数を選択
 - **多言語 UI**: `ja` / `en` / `zh-Hans` / `zh-Hant`（`Localizable.xcstrings`）。中国語ロケールではカード裏面に中文释义を優先
 - **ウィジェット / 通知**: ホーム画面ウィジェット（期限・連続日数）、毎日の学習リマインダー（設定で時刻変更）、`vocab9000://study` ディープリンク
-- **オフライン**: 語彙カタログはバンドル、学習進捗・定義キャッシュは SwiftData。進捗は iCloud（CloudKit）でも同期
+- **オフライン**: 語彙カタログはバンドル、学習進捗・定義キャッシュは SwiftData。進捗は iCloud（CloudKit）でも同期。設定から学習進捗をリセットできる
 - **初回起動**: 組み込みデッキ＋「はじめての50語」サンプルをシード
 
 ## ディレクトリ
@@ -78,7 +80,7 @@ Vocab9000/
 ## ウィジェット・通知の有効化（Xcode）
 
 1. `xcodegen generate` 後、**Signing & Capabilities** で App / Widget 両方に **App Groups** を追加し、`group.com.jianwang.Vocab9000` にチェック。
-2. メインアプリに **Push Notifications** は不要（ローカル通知のみ）。初回は設定タブで通知を許可。
+2. 学習リマインダーはローカル通知。CloudKit 同期のため、メインアプリで **Background Modes → Remote notifications** と iCloud（CloudKit）container `iCloud.com.jianwang.Vocab9000` を有効にする。初回は設定タブで通知を許可。
 3. 実機またはシミュレータで Run 後、ホーム画面を長押し → **ウィジェットを追加** → Vocab9000。
 4. ウィジェットをタップすると `vocab9000://study` で学習タブが開きます（URL Types は Info のカスタム URL Scheme `vocab9000` を Xcode で追加してください）。
 

@@ -18,7 +18,7 @@ Remainder: short editor-supplied learner glosses.
 - Learner glosses from **ECDICT** (MIT):
   https://github.com/skywind3000/ECDICT
 - Traditional Chinese converted with **OpenCC**.
-- A few function-word / abbreviation overrides are editor-supplied.
+- Function-word, abbreviation, and leftover dictionary-note glosses are cleaned or replaced with short editor-supplied learner glosses.
 - Earlier CC-CEDICT reverse matches were replaced because they were often too short or colloquial for learners.
 - Not copied from Longman Dictionary or other commercial dictionaries.
 

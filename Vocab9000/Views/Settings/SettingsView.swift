@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var dailyGoal = SettingsStore.dailyGoal
     @State private var newCardCap = SettingsStore.newCardCap
     @State private var sessionCap = SettingsStore.sessionCap
+    @State private var confirmReset = false
 
     var body: some View {
         NavigationStack {
@@ -80,6 +81,16 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section {
+                    Button(L10n.t("settings.reset_progress"), role: .destructive) {
+                        confirmReset = true
+                    }
+                } header: {
+                    Text(L10n.t("settings.data"))
+                } footer: {
+                    Text(L10n.t("settings.reset_progress_footer"))
+                }
+
                 Section(L10n.t("settings.widget")) {
                     Text(L10n.t("settings.widget_hint"))
                         .font(.footnote)
@@ -104,6 +115,18 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle(L10n.t("settings.title"))
+            .confirmationDialog(
+                L10n.t("settings.reset_progress_confirm_title"),
+                isPresented: $confirmReset,
+                titleVisibility: .visible
+            ) {
+                Button(L10n.t("settings.reset_progress_confirm"), role: .destructive) {
+                    resetProgress()
+                }
+                Button(L10n.t("settings.reset_progress_cancel"), role: .cancel) {}
+            } message: {
+                Text(L10n.t("settings.reset_progress_confirm_message"))
+            }
             .onAppear {
                 notificationsEnabled = NotificationService.isEnabled
                 reminderTime = Self.date(
@@ -136,6 +159,12 @@ struct SettingsView: View {
             NotificationService.refreshSchedule(dueToday: 0)
             statusMessage = L10n.t("settings.reminder_off")
         }
+    }
+
+    private func resetProgress() {
+        SeedService.resetProgress(context: context)
+        republishAndReschedule()
+        statusMessage = L10n.t("settings.reset_progress_done")
     }
 
     private func republishAndReschedule() {
