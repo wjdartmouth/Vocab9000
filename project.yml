@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 settings:
   SWIFT_VERSION: "5.9"
-  TARGETED_DEVICE_FAMILY: "1,2"
+  TARGETED_DEVICE_FAMILY: "1"
 targets:
   Vocab9000:
     type: application
@@ -17,9 +17,11 @@ targets:
           - "**/.DS_Store"
           - "**/Resources/**"
           - "**/PrivacyInfo.xcprivacy"
+          - "**/Assets.xcassets/**"
       - path: Shared
     resources:
       - path: Vocab9000/Resources
+      - path: Vocab9000/Assets.xcassets
       - path: Vocab9000/PrivacyInfo.xcprivacy
       - path: Vocab9000/InfoPlist.xcstrings
     entitlements:
@@ -47,6 +49,7 @@ targets:
       CURRENT_PROJECT_VERSION: "1"
       MARKETING_VERSION: "1.0"
       CODE_SIGN_ENTITLEMENTS: Vocab9000/Vocab9000.entitlements
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - target: Vocab9000WidgetExtension
         embed: true

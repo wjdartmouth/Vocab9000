@@ -107,6 +107,15 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section(L10n.t("settings.support")) {
+                    if let privacyURL = URL(string: "https://wjdartmouth.github.io/Vocab9000/privacy.html") {
+                        Link(L10n.t("settings.privacy"), destination: privacyURL)
+                    }
+                    if let supportURL = URL(string: "https://wjdartmouth.github.io/Vocab9000/") {
+                        Link(L10n.t("settings.support_page"), destination: supportURL)
+                    }
+                }
+
                 if let statusMessage {
                     Section {
                         Text(statusMessage)

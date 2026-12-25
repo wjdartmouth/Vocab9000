@@ -6,7 +6,7 @@
 ## 要件
 
 - macOS + **Xcode 15+**
-- **iOS 17.0+**
+- **iOS 17.0+**（iPhone のみ）
 - SwiftUI / SwiftData / AVFoundation
 
 ## データの出典（重要）
@@ -101,4 +101,6 @@ Vocab9000/
 
 中文上架文案: [STORE_LISTING_ZH_HANS.md](./STORE_LISTING_ZH_HANS.md) · [STORE_LISTING_ZH_HANT.md](./STORE_LISTING_ZH_HANT.md)
 
-隐私 / プライバシー / Privacy: [PRIVACY_POLICY.md](./PRIVACY_POLICY.md)
+隐私 / プライバシー / Privacy: [PRIVACY_POLICY.md](./PRIVACY_POLICY.md)  
+公開ページ: https://wjdartmouth.github.io/Vocab9000/privacy.html  
+サポート: https://wjdartmouth.github.io/Vocab9000/
