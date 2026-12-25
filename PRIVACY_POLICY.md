@@ -1,9 +1,10 @@
 # Privacy Policy — Vocab9000
 
-**Last updated:** 21 December 2026  
+**Last updated:** 25 December 2026  
 **App:** Vocab9000 (`com.jianwang.Vocab9000`)  
 **Developer:** Jian Wang  
-**Contact:** [GitHub Issues](https://github.com/wjdartmouth/Vocab9000/issues)
+**Contact:** [GitHub Issues](https://github.com/wjdartmouth/Vocab9000/issues)  
+**Published policy:** https://wjdartmouth.github.io/Vocab9000/privacy.html
 
 This policy describes how Vocab9000 handles information. The app is designed for on-device learning with minimal data leaving your device.
 

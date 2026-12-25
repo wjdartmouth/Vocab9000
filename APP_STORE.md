@@ -38,6 +38,8 @@ open Vocab9000.xcodeproj
   - [ ] URL Scheme `vocab9000`（Info にあり）
   - [ ] 学習リマインダーはローカル通知。CloudKit 同期のため Remote notifications を有効にする
 - [ ] `PrivacyInfo.xcprivacy` がターゲットに含まれていること（本リポジトリの Resources / Copy Bundle）
+- [ ] App Icon（`Vocab9000/Assets.xcassets/AppIcon.appiconset`）が表示されること
+- [ ] ターゲットは iPhone のみ（`TARGETED_DEVICE_FAMILY = 1`）
 - [ ] Archive → **Distribute App** → App Store Connect
 - [ ] Export compliance: 暗号化は HTTPS のみ → **ITSAppUsesNonExemptEncryption = NO**（project.yml 済み）
 
@@ -71,14 +73,13 @@ App Store Connect → App Privacy で「データを収集しない」または�
 
 ## 5. スクリーンショットサイズ（必須の例）
 
-App Store Connect の「iPhone」枠。実機またはシミュレータで撮影。
+App Store Connect の「iPhone」枠。実機またはシミュレータで撮影。ターゲットは iPhone のみなので iPad スクリーンショットは不要。
 
 | デバイス枠 | 解像度の例 |
 |-----------|------------|
 | 6.7" (iPhone 15 Pro Max 等) | 1290 × 2796 |
 | 6.5" | 1284 × 2778 |
 | 5.5"（求められる場合） | 1242 × 2208 |
-| iPad（Universal の場合） | 2048 × 2732 など |
 
 推奨カット（日本語 UI）:
 1. カタログ（Longman 9000 一覧）
@@ -110,7 +111,8 @@ Vocab9000 は学生向け英単語フラッシュカードです。
 ## 7. 提出物チェック
 
 - [ ] `STORE_LISTING_JP.md` の文言を Connect に転記
-- [ ] サポート URL / プライバシーポリシー URL（リポジトリの [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) を GitHub Pages 等で公開可）
+- [ ] サポート URL: https://wjdartmouth.github.io/Vocab9000/
+- [ ] プライバシーポリシー URL: https://wjdartmouth.github.io/Vocab9000/privacy.html
 - [ ] 年齢制限: 4+（教育・単語帳）
 - [ ] 著作権: 年 + Jian Wang
 - [ ] カテゴリ: 教育 / Education
